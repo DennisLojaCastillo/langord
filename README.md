@@ -91,7 +91,7 @@ JavaScript'en træffer ingen beslutninger. Den samler rå målinger og sender de
 ## Begrænsninger
 
 - Sider, der hele tiden tegner sig selv igen (nogle React- og Blazor-apps), kan overskrive den udskiftede tekst. Så skriver `langord` en advarsel om, at resultatet er usikkert.
-- Cookiebannere og pop-ups bliver ikke lukket og kan dække dele af siden på skærmbillederne. Låser en pop-up siden, så den ikke kan scrolles, tager `langord` kun et skærmbillede af det synlige og skriver en advarsel.
+- Cookiebannere og pop-ups bliver ikke lukket og kan dække dele af siden på skærmbillederne. Deres knapper og tekst testes som resten af siden, så de kan stå blandt fundene. Det er med vilje, for brugeren ser dem også. Låser en pop-up siden, så den ikke kan scrolles, tager `langord` kun et skærmbillede af det synlige og skriver en advarsel.
 - Sider bag login understøttes ikke.
 - Elementer, der helt er skubbet ud af skærmen til højre, tolkes som bevidst skjulte (fx karrusel-slides) og rapporteres ikke.
 
