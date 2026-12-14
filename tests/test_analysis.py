@@ -100,6 +100,21 @@ def test_scrolls_horizontally_uses_tolerance() -> None:
     assert snap(scroll_width=VW + 2).scrolls_horizontally
 
 
+def test_normal_page_is_not_scroll_locked() -> None:
+    assert not snap().scroll_locked
+
+
+def test_overflow_hidden_on_html_or_body_locks_the_page() -> None:
+    # Cookiebannere låser typisk siden med overflow: hidden på <html> eller <body>.
+    assert PageSnapshot(VW, VW, {}, html_overflow_y="hidden").scroll_locked
+    assert PageSnapshot(VW, VW, {}, body_overflow_y="clip").scroll_locked
+
+
+def test_overflow_auto_does_not_lock_the_page() -> None:
+    page = PageSnapshot(VW, VW, {}, html_overflow_y="auto", body_overflow_y="scroll")
+    assert not page.scroll_locked
+
+
 # check_language
 
 
@@ -153,6 +168,8 @@ def test_parse_snapshot_maps_browser_json() -> None:
     raw = {
         "viewportWidth": 375,
         "documentScrollWidth": 400,
+        "htmlOverflowY": "visible",
+        "bodyOverflowY": "hidden",
         "elements": [
             {
                 "id": 7,
@@ -169,6 +186,7 @@ def test_parse_snapshot_maps_browser_json() -> None:
     s = parse_snapshot(raw)
     assert s.viewport_width == 375
     assert s.scrolls_horizontally
+    assert s.scroll_locked
     assert s.elements[7].selector == "a.knap"
 
 

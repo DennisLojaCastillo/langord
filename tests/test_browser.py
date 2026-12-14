@@ -66,6 +66,24 @@ def test_page_that_overwrites_text_is_flagged() -> None:
     assert not result.text_kept
 
 
+def _png_size(path: Path) -> tuple[int, int]:
+    # En PNG-fil har bredde og højde som to 4-byte-tal fra byte 16 i filen.
+    data = path.read_bytes()
+    return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+
+
+def test_locked_page_gets_viewport_screenshot(tmp_path: Path) -> None:
+    _, [result] = run_fixture("locked.html", out_dir=tmp_path)
+    assert result.scroll_locked
+    assert result.screenshot is not None
+    assert _png_size(result.screenshot) == (375, browser.VIEWPORT_HEIGHT)
+
+
+def test_normal_page_is_not_locked() -> None:
+    _, [result] = run_fixture("ok.html")
+    assert not result.scroll_locked
+
+
 def test_missing_file_raises_page_load_error() -> None:
     with pytest.raises(browser.PageLoadError):
         run_fixture("findes-ikke.html")

@@ -24,6 +24,11 @@ def render_text(report: Report) -> str:
             lines.append(
                 "  ADVARSEL  Siden overskrev den udskiftede tekst. Resultatet er usikkert."
             )
+        if w.scroll_locked:
+            lines.append(
+                "  ADVARSEL  Siden er låst af en pop-up (fx et cookiebanner). "
+                "Skærmbilledet viser kun det synlige, og vandret scroll kan ikke måles."
+            )
         if w.scrolls_after:
             note = " (også før udskiftning)" if w.scrolled_before else ""
             lines.append(f"  Siden kan scrolles vandret{note}")
@@ -48,6 +53,7 @@ def to_dict(report: Report) -> dict[str, Any]:
                 "scrolls_after": w.scrolls_after,
                 "scrolled_before": w.scrolled_before,
                 "text_kept": w.text_kept,
+                "scroll_locked": w.scroll_locked,
                 "screenshot": str(w.screenshot) if w.screenshot else None,
                 "findings": [
                     {

@@ -41,6 +41,8 @@ def parse_snapshot(raw: dict[str, Any]) -> PageSnapshot:
         viewport_width=raw["viewportWidth"],
         document_scroll_width=raw["documentScrollWidth"],
         elements=elements,
+        html_overflow_y=raw["htmlOverflowY"],
+        body_overflow_y=raw["bodyOverflowY"],
     )
 
 

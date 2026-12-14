@@ -28,10 +28,18 @@ class PageSnapshot:
     viewport_width: int
     document_scroll_width: int
     elements: dict[int, ElementInfo]
+    html_overflow_y: str = "visible"
+    body_overflow_y: str = "visible"
 
     @property
     def scrolls_horizontally(self) -> bool:
         return self.document_scroll_width > self.viewport_width + 1
+
+    @property
+    def scroll_locked(self) -> bool:
+        """Siden kan ikke scrolles, typisk fordi en pop-up (fx et cookiebanner) har låst den."""
+        locked = ("hidden", "clip")
+        return self.html_overflow_y in locked or self.body_overflow_y in locked
 
 
 @dataclass(frozen=True)
@@ -77,6 +85,7 @@ class WidthResult:
     scrolls_after: bool
     replaced_texts: int
     text_kept: bool = True
+    scroll_locked: bool = False
     screenshot: Path | None = None
 
     @property
