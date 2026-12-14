@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+
+# Rapporter som værktøjet selv laver
+langord-rapport/
+
+# Personlige noter til Claude Code
+CLAUDE.md
+CLAUDE.local.md
+HANDOFF.md
+.claude/
+
+# macOS
+.DS_Store

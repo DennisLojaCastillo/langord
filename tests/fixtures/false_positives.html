@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ting der ligner fejl, men ikke er det</title>
+<style>
+  * { box-sizing: border-box; overflow-wrap: anywhere; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; }
+  h1, h2, h3 { hyphens: auto; overflow-wrap: break-word; }
+  /* Tekst kun til skærmlæsere */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden;
+             clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Skip-link, der ligger uden for skærmen indtil man tabber til det */
+  .skip { position: absolute; left: -9999px; white-space: nowrap; }
+  /* Karrusel: kun første slide er synlig, de andre venter til højre */
+  .karrusel { overflow: hidden; width: 100%; }
+  .spor { display: flex; width: 300%; }
+  .slide { width: calc(100% / 3); flex-shrink: 0; padding: 0 8px; }
+</style>
+</head>
+<body>
+  <a class="skip" href="#indhold">Spring til indholdet på siden</a>
+  <h1 id="indhold">Vores kunder</h1>
+  <span class="sr-only">Denne tekst læses kun op af skærmlæsere</span>
+  <div class="karrusel">
+    <div class="spor">
+      <div class="slide"><h3>Første kunde</h3></div>
+      <div class="slide"><h3>Anden kunde</h3></div>
+      <div class="slide"><h3>Tredje kunde</h3></div>
+    </div>
+  </div>
+</body>
+</html>

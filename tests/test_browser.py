@@ -1,0 +1,71 @@
+"""Ende-til-ende-tests: rigtig Chromium mod lokale testsider i tests/fixtures."""
+
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import sync_playwright
+
+from langord import browser
+from langord.analysis import check_language
+from langord.words import DEFAULT_TARGETS, DEFAULT_WORDS
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def _chromium_available() -> bool:
+    try:
+        with sync_playwright() as p:
+            p.chromium.launch().close()
+        return True
+    except PlaywrightError:
+        return False
+
+
+pytestmark = [
+    pytest.mark.browser,
+    pytest.mark.skipif(not _chromium_available(), reason="Chromium er ikke installeret"),
+]
+
+
+def run_fixture(name: str, out_dir: Path | None = None, widths: list[int] | None = None):
+    return browser.run(
+        url=(FIXTURES / name).resolve().as_uri(),
+        widths=widths or [375],
+        words=list(DEFAULT_WORDS),
+        targets=DEFAULT_TARGETS,
+        timeout_s=10,
+        out_dir=out_dir,
+    )
+
+
+def test_broken_page_is_caught(tmp_path: Path) -> None:
+    language, [result] = run_fixture("broken.html", out_dir=tmp_path)
+    selectors = {f.selector for f in result.findings}
+    assert {"h1", "h3", "a.knap"} <= selectors
+    assert result.scrolls_after
+    assert not result.scrolled_before
+    assert len(check_language(language)) == 2
+    assert result.screenshot is not None and result.screenshot.exists()
+
+
+def test_robust_page_passes() -> None:
+    language, results = run_fixture("ok.html", widths=[320, 768])
+    assert check_language(language) == []
+    assert all(not r.has_problems for r in results)
+
+
+def test_hidden_text_skip_links_and_carousels_are_not_reported() -> None:
+    _, [result] = run_fixture("false_positives.html")
+    assert result.findings == []
+    assert result.replaced_texts > 0
+
+
+def test_page_that_overwrites_text_is_flagged() -> None:
+    _, [result] = run_fixture("rerender.html")
+    assert not result.text_kept
+
+
+def test_missing_file_raises_page_load_error() -> None:
+    with pytest.raises(browser.PageLoadError):
+        run_fixture("findes-ikke.html")

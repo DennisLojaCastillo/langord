@@ -1,0 +1,184 @@
+"""Tests af analysen. Kører uden browser: vi bygger målingerne i hånden."""
+
+from langord.analysis import (
+    check_language,
+    compare,
+    offscreen_px,
+    parse_language,
+    parse_snapshot,
+    text_overflow_px,
+)
+from langord.models import ElementInfo, FindingKind, HeadingStyle, LanguageInfo, PageSnapshot
+
+VW = 375
+
+
+def el(
+    id: int = 1,
+    left: float = 16,
+    right: float = 359,
+    scroll_width: int = 343,
+    client_width: int = 343,
+    hidden: bool = False,
+) -> ElementInfo:
+    return ElementInfo(id, "h1", "tekst", left, right, scroll_width, client_width, hidden)
+
+
+def snap(*elements: ElementInfo, scroll_width: int = VW) -> PageSnapshot:
+    return PageSnapshot(VW, scroll_width, {e.id: e for e in elements})
+
+
+# offscreen_px og text_overflow_px
+
+
+def test_offscreen_px_counts_part_outside_viewport() -> None:
+    assert offscreen_px(el(right=400), VW) == 25
+
+
+def test_offscreen_px_ignores_element_fully_outside() -> None:
+    # Fx næste slide i en karrusel, der venter til højre.
+    assert offscreen_px(el(left=400, right=700), VW) == 0
+
+
+def test_text_overflow_px_ignores_inline_elements() -> None:
+    assert text_overflow_px(el(scroll_width=500, client_width=0)) == 0
+
+
+# compare
+
+
+def test_new_text_overflow_is_reported() -> None:
+    findings = compare(snap(el()), snap(el(scroll_width=600)))
+    assert len(findings) == 1
+    assert findings[0].kind is FindingKind.TEXT_OVERFLOW
+    assert findings[0].pixels == 257
+
+
+def test_new_offscreen_is_reported() -> None:
+    findings = compare(snap(el()), snap(el(right=500)))
+    assert [f.kind for f in findings] == [FindingKind.OFFSCREEN]
+    assert findings[0].pixels == 125
+
+
+def test_unchanged_problem_is_not_reported() -> None:
+    # Var allerede for bredt før udskiftningen, fx en karrusel-slide der stikker ud.
+    findings = compare(snap(el(right=500)), snap(el(right=500)))
+    assert findings == []
+
+
+def test_problem_that_got_worse_is_reported() -> None:
+    findings = compare(snap(el(right=400)), snap(el(right=500)))
+    assert len(findings) == 1
+
+
+def test_one_pixel_difference_is_tolerated() -> None:
+    assert compare(snap(el()), snap(el(scroll_width=344))) == []
+    assert len(compare(snap(el()), snap(el(scroll_width=345)))) == 1
+
+
+def test_hidden_elements_are_skipped() -> None:
+    assert compare(snap(el()), snap(el(scroll_width=600, hidden=True))) == []
+
+
+def test_elements_moved_out_to_the_left_are_skipped() -> None:
+    # Skip-links ligger typisk på left: -9999px.
+    assert compare(snap(el()), snap(el(left=-9999, right=-9000, scroll_width=900))) == []
+
+
+def test_element_only_in_after_is_skipped() -> None:
+    assert compare(snap(), snap(el(scroll_width=900))) == []
+
+
+def test_findings_are_sorted_worst_first() -> None:
+    before = snap(el(1), el(2))
+    after = snap(el(1, scroll_width=400), el(2, scroll_width=900))
+    assert [f.element_id for f in compare(before, after)] == [2, 1]
+
+
+def test_scrolls_horizontally_uses_tolerance() -> None:
+    assert not snap(scroll_width=VW + 1).scrolls_horizontally
+    assert snap(scroll_width=VW + 2).scrolls_horizontally
+
+
+# check_language
+
+
+def _lang(lang: str, *headings: HeadingStyle) -> LanguageInfo:
+    return LanguageInfo(lang, list(headings))
+
+
+GOOD = HeadingStyle("h1", "auto", "break-word", "normal")
+BAD = HeadingStyle("h2", "manual", "normal", "normal")
+
+
+def test_danish_with_breakable_headings_has_no_issues() -> None:
+    assert check_language(_lang("da", GOOD)) == []
+
+
+def test_da_dk_counts_as_danish() -> None:
+    assert check_language(_lang("da-DK", GOOD)) == []
+
+
+def test_missing_lang_is_an_issue() -> None:
+    assert "mangler lang" in check_language(_lang("", GOOD))[0]
+
+
+def test_wrong_lang_is_an_issue() -> None:
+    issues = check_language(_lang("en", GOOD))
+    assert len(issues) == 1
+    assert 'lang="en"' in issues[0]
+
+
+def test_dan_is_not_danish() -> None:
+    # Kun "da" eller "da-XX" er dansk. "dan..." må ikke snige sig igennem.
+    assert len(check_language(_lang("dan", GOOD))) == 1
+
+
+def test_headings_that_cannot_break_are_counted() -> None:
+    issues = check_language(_lang("da", GOOD, BAD, BAD))
+    assert issues == [
+        "2 af 3 overskrifter kan ikke bryde lange ord. "
+        "Tilføj fx hyphens: auto og overflow-wrap: break-word."
+    ]
+
+
+def test_word_break_alone_is_enough() -> None:
+    assert check_language(_lang("da", HeadingStyle("h1", "manual", "normal", "break-all"))) == []
+
+
+# parse
+
+
+def test_parse_snapshot_maps_browser_json() -> None:
+    raw = {
+        "viewportWidth": 375,
+        "documentScrollWidth": 400,
+        "elements": [
+            {
+                "id": 7,
+                "selector": "a.knap",
+                "text": "Book",
+                "left": 1.5,
+                "right": 300.0,
+                "scrollWidth": 10,
+                "clientWidth": 0,
+                "hidden": False,
+            }
+        ],
+    }
+    s = parse_snapshot(raw)
+    assert s.viewport_width == 375
+    assert s.scrolls_horizontally
+    assert s.elements[7].selector == "a.knap"
+
+
+def test_parse_language_maps_browser_json() -> None:
+    raw = {
+        "lang": "da",
+        "headings": [
+            {"selector": "h1", "hyphens": "auto", "overflowWrap": "normal", "wordBreak": "normal"}
+        ],
+    }
+    assert parse_language(raw) == LanguageInfo(
+        "da", [HeadingStyle("h1", "auto", "normal", "normal")]
+    )
