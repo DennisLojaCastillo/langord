@@ -46,6 +46,9 @@
   return {
     viewportWidth: document.documentElement.clientWidth,
     documentScrollWidth: document.documentElement.scrollWidth,
+    // Pop-ups som cookiebannere låser ofte siden med overflow: hidden.
+    htmlOverflowY: getComputedStyle(document.documentElement).overflowY,
+    bodyOverflowY: getComputedStyle(document.body).overflowY,
     elements: elements,
   };
 }

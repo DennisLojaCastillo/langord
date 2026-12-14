@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side låst af en pop-up</title>
+<style>
+  /* Efterligner et cookiebanner, der låser siden, så den ikke kan scrolles. */
+  html, body { overflow: hidden; height: 100vh; margin: 0; }
+  main { height: 3000px; }
+  .popup {
+    position: fixed; inset: 20px; background: white; border: 1px solid #333;
+    padding: 16px; hyphens: auto; overflow-wrap: break-word;
+  }
+</style>
+</head>
+<body>
+  <main><h1 style="hyphens: auto">Velkommen</h1></main>
+  <div class="popup" role="dialog">
+    <h2 style="hyphens: auto">Vi bruger cookies</h2>
+    <button>Accepter alle</button>
+  </div>
+</body>
+</html>

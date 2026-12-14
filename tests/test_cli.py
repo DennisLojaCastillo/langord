@@ -81,6 +81,16 @@ def test_findings_exit_with_1(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "tekst 120px bredere end sin boks" in result.output
 
 
+def test_locked_page_shows_warning(monkeypatch: pytest.MonkeyPatch) -> None:
+    locked = WidthResult(
+        375, [], scrolled_before=False, scrolls_after=False, replaced_texts=2, scroll_locked=True
+    )
+    monkeypatch.setattr(browser, "run", fake_run(DANISH, [locked]))
+    result = runner.invoke(cli.app, ["zrm.dk", "--no-screenshots"])
+    assert result.exit_code == cli.EXIT_OK  # en låst side er en advarsel, ikke en fejl
+    assert "Siden er låst af en pop-up" in result.output
+
+
 def test_json_output(monkeypatch: pytest.MonkeyPatch) -> None:
     ok = WidthResult(320, [], scrolled_before=False, scrolls_after=False, replaced_texts=1)
     monkeypatch.setattr(browser, "run", fake_run(LanguageInfo("en", []), [ok]))

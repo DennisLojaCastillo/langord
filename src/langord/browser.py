@@ -65,7 +65,8 @@ def _test_width(
     if out_dir is not None:
         page.evaluate(_js("outline.js"), [f.element_id for f in findings])
         screenshot = out_dir / f"bredde-{width}.png"
-        page.screenshot(path=str(screenshot), full_page=True)
+        # En låst side giver et hvidt billede med full_page, så vi tager kun det synlige.
+        page.screenshot(path=str(screenshot), full_page=not after.scroll_locked)
 
     return WidthResult(
         width=width,
@@ -74,6 +75,7 @@ def _test_width(
         scrolls_after=after.scrolls_horizontally,
         replaced_texts=replaced,
         text_kept=text_kept,
+        scroll_locked=after.scroll_locked,
         screenshot=screenshot,
     )
 
