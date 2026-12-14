@@ -48,10 +48,42 @@ def test_offscreen_px_ignores_element_in_horizontal_scroller() -> None:
     assert offscreen_px(card, VW) == 0
 
 
-def test_offscreen_px_still_counts_element_cut_by_overflow_hidden() -> None:
-    # overflow: hidden skærer teksten væk, så brugeren kan ikke se den. Det er en fejl.
-    card = ElementInfo(1, "a.kort", "tekst", 16, 400, 384, 384, False, "hidden")
-    assert offscreen_px(card, VW) == 25
+def boxed(left: float, right: float, box_right: float, box_left: float = 0) -> ElementInfo:
+    """Et element i en boks med overflow: hidden fra box_left til box_right."""
+    return ElementInfo(
+        1, "a", "tekst", left, right, 0, 0, False,
+        container_overflow_x="hidden", container_left=box_left, container_right=box_right,
+    )  # fmt: skip
+
+
+def test_offscreen_px_ignores_element_beyond_screen_even_inside_a_box() -> None:
+    # Et kort langt ude til højre i en karrusel. Det kan ikke ses, så det tæller ikke.
+    assert offscreen_px(boxed(1300, 1500, box_right=1478, box_left=1283), VW) == 0
+
+
+def test_offscreen_px_ignores_text_in_invisible_box() -> None:
+    # En overskrift kun til skærmlæsere: boksen er 1px bred med overflow: hidden.
+    assert offscreen_px(boxed(16, 213, box_right=17, box_left=16), VW) == 0
+
+
+def test_offscreen_px_measures_against_the_box_that_cuts_it() -> None:
+    # Linket er inden for skærmen, men boksen skærer de sidste 44px væk.
+    assert offscreen_px(boxed(16, 260, box_right=216), VW) == 44
+
+
+def test_offscreen_px_ignores_peeking_card_when_text_stays_in_its_box() -> None:
+    # Kortet kigger ind fra højre i en karrusel. Teksten går ud over skærmen, men ikke kortet.
+    assert offscreen_px(boxed(330, 600, box_right=640), VW) == 0
+
+
+def test_offscreen_px_ignores_element_fully_outside_its_box() -> None:
+    assert offscreen_px(boxed(360, 600, box_right=359), VW) == 0
+
+
+def test_text_cut_by_box_is_reported_as_clipped() -> None:
+    findings = compare(snap(boxed(16, 100, 216)), snap(boxed(16, 260, 216)))
+    assert [(f.kind, f.pixels) for f in findings] == [(FindingKind.CLIPPED, 44)]
+    assert findings[0].describe() == "skæres 44px af sin boks"
 
 
 def test_text_overflow_px_ignores_inline_elements() -> None:
@@ -221,6 +253,8 @@ def test_parse_snapshot_maps_browser_json() -> None:
                 "clientWidth": 0,
                 "hidden": False,
                 "containerOverflowX": "auto",
+                "containerLeft": 16,
+                "containerRight": 359.5,
                 "parentId": 3,
             }
         ],
@@ -232,6 +266,7 @@ def test_parse_snapshot_maps_browser_json() -> None:
     assert s.elements[7].selector == "a.knap"
     assert s.elements[7].container_overflow_x == "auto"
     assert s.elements[7].parent_id == 3
+    assert s.elements[7].container_right == 359.5
 
 
 def test_parse_language_maps_browser_json() -> None:

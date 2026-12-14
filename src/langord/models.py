@@ -20,6 +20,8 @@ class ElementInfo:
     client_width: int
     hidden: bool
     container_overflow_x: str = "visible"
+    container_left: float | None = None
+    container_right: float | None = None
     parent_id: int | None = None
 
 
@@ -60,6 +62,7 @@ class LanguageInfo:
 
 class FindingKind(StrEnum):
     OFFSCREEN = "offscreen"
+    CLIPPED = "clipped"
     TEXT_OVERFLOW = "text_overflow"
 
 
@@ -76,6 +79,8 @@ class Finding:
     def describe(self) -> str:
         if self.kind is FindingKind.OFFSCREEN:
             return f"stikker {self.pixels}px ud over skærmen"
+        if self.kind is FindingKind.CLIPPED:
+            return f"skæres {self.pixels}px af sin boks"
         return f"tekst {self.pixels}px bredere end sin boks"
 
 

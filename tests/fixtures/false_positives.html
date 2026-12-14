@@ -20,6 +20,10 @@
   /* Produktrække, man kan scrolle vandret i. Kortene må gerne stikke ud til højre */
   .raekke { display: flex; gap: 8px; overflow-x: auto; }
   .kort { flex: none; white-space: nowrap; padding: 8px; border: 1px solid #ccc; }
+  /* Karrusel hvor næste kort med vilje kigger ind fra højre. Teksten bliver i sit kort */
+  .kig { display: flex; gap: 8px; overflow: hidden; }
+  .kig-kort { flex: none; width: 300px; overflow: hidden; }
+  .kig-kort a { display: inline-block; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -37,6 +41,10 @@
     <a class="kort" href="#">Creme til tør hud</a>
     <a class="kort" href="#">Serum</a>
     <a class="kort" href="#">Parfume</a>
+  </div>
+  <div class="kig">
+    <div class="kig-kort"><a href="#">Jul</a></div>
+    <div class="kig-kort"><a href="#">Gave</a></div>
   </div>
 </body>
 </html>

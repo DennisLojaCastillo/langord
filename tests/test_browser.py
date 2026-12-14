@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 from langord import browser
 from langord.analysis import check_language
+from langord.models import FindingKind
 from langord.words import DEFAULT_TARGETS, DEFAULT_WORDS
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -64,6 +65,12 @@ def test_hidden_text_skip_links_and_carousels_are_not_reported() -> None:
 def test_page_that_overwrites_text_is_flagged() -> None:
     _, [result] = run_fixture("rerender.html")
     assert not result.text_kept
+
+
+def test_text_cut_by_its_box_is_reported() -> None:
+    # Linket ligger inden for skærmen, men boksen med overflow: hidden skærer det af.
+    _, [result] = run_fixture("clipped.html")
+    assert [(f.selector, f.kind) for f in result.findings] == [("a.link", FindingKind.CLIPPED)]
 
 
 def test_nested_element_is_reported_once() -> None:

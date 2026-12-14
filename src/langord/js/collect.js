@@ -10,13 +10,17 @@
     return s;
   };
 
-  // overflow-x på nærmeste forælder, der ikke er "visible" (fx en vandret produktrække).
-  const containerOverflowX = (el) => {
+  // Nærmeste forælder med overflow-x, der ikke er "visible" (fx en produktrække eller et kort):
+  // dens overflow-x og kanter.
+  const container = (el) => {
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
       const value = getComputedStyle(a).overflowX;
-      if (value !== "visible") return value;
+      if (value !== "visible") {
+        const r = a.getBoundingClientRect();
+        return { overflowX: value, left: r.left, right: r.right };
+      }
     }
-    return "visible";
+    return { overflowX: "visible", left: null, right: null };
   };
 
   const elements = [];
@@ -32,6 +36,7 @@
     // Nærmeste forælder, der også måles. Forældre kommer før børn i løkken, så den har et id.
     const parent = el.parentElement && el.parentElement.closest("[data-langord-id]");
 
+    const box = container(el);
     const rect = el.getBoundingClientRect();
     const style = getComputedStyle(el);
     const hidden =
@@ -52,7 +57,9 @@
       scrollWidth: el.scrollWidth,
       clientWidth: el.clientWidth,
       hidden: hidden,
-      containerOverflowX: containerOverflowX(el),
+      containerOverflowX: box.overflowX,
+      containerLeft: box.left,
+      containerRight: box.right,
       parentId: parent ? Number(parent.dataset.langordId) : null,
     });
   }

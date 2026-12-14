@@ -35,6 +35,8 @@ def parse_snapshot(raw: dict[str, Any]) -> PageSnapshot:
             client_width=e["clientWidth"],
             hidden=e["hidden"],
             container_overflow_x=e["containerOverflowX"],
+            container_left=e["containerLeft"],
+            container_right=e["containerRight"],
             parent_id=e["parentId"],
         )
         for e in raw["elements"]
@@ -56,9 +58,15 @@ def parse_language(raw: dict[str, Any]) -> LanguageInfo:
     return LanguageInfo(lang=raw["lang"], headings=headings)
 
 
-def offscreen_px(el: ElementInfo, viewport_width: int) -> int:
-    """Hvor mange pixels elementet stikker ud til højre.
+def cut_by_box(el: ElementInfo) -> bool:
+    """Elementet ligger i en boks med overflow: hidden/clip, som skærer det af ved sin kant."""
+    return el.container_overflow_x in ("hidden", "clip") and el.container_right is not None
 
+
+def offscreen_px(el: ElementInfo, viewport_width: int) -> int:
+    """Hvor mange pixels elementet stikker ud til højre over den kant, der skærer det af.
+
+    Kanten er boksens, hvis elementet ligger i en boks med overflow: hidden, ellers skærmens.
     0 hvis det er helt inde, helt ude eller ligger i en række, man kan scrolle vandret i.
     """
     if el.left >= viewport_width:
@@ -67,7 +75,16 @@ def offscreen_px(el: ElementInfo, viewport_width: int) -> int:
     if el.container_overflow_x in ("auto", "scroll"):
         # Ligger i en række, man kan scrolle vandret i, fx produktkort. Det er med vilje.
         return 0
-    return max(0, round(el.right - viewport_width))
+    edge = viewport_width
+    if cut_by_box(el) and el.container_left is not None and el.container_right is not None:
+        if el.container_right - el.container_left <= 1:
+            # Boksen er usynlig med vilje, fx en overskrift kun til skærmlæsere.
+            return 0
+        edge = el.container_right
+    if el.left >= edge:
+        # Helt uden for sin boks, fx næste slide i en karrusel. Det er med vilje.
+        return 0
+    return max(0, round(el.right - edge))
 
 
 def text_overflow_px(el: ElementInfo) -> int:
@@ -94,9 +111,8 @@ def compare(before: PageSnapshot, after: PageSnapshot) -> list[Finding]:
         off_before = offscreen_px(old, before.viewport_width)
         off_after = offscreen_px(new, after.viewport_width)
         if _is_new_or_worse(off_before, off_after):
-            findings.append(
-                Finding(el_id, new.selector, new.text, FindingKind.OFFSCREEN, off_after)
-            )
+            kind = FindingKind.CLIPPED if cut_by_box(new) else FindingKind.OFFSCREEN
+            findings.append(Finding(el_id, new.selector, new.text, kind, off_after))
             continue  # ét fund pr. element er nok
 
         over_before = text_overflow_px(old)
