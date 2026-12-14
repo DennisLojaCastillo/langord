@@ -66,6 +66,12 @@ def test_page_that_overwrites_text_is_flagged() -> None:
     assert not result.text_kept
 
 
+def test_nested_element_is_reported_once() -> None:
+    # Både <a> og <b> inden i stikker ud. Det er samme problem, så kun <a> rapporteres.
+    _, [result] = run_fixture("nested.html")
+    assert [f.selector for f in result.findings] == ["a.knap"]
+
+
 def _png_size(path: Path) -> tuple[int, int]:
     # En PNG-fil har bredde og højde som to 4-byte-tal fra byte 16 i filen.
     data = path.read_bytes()

@@ -29,6 +29,9 @@
     // Fast id, så samme element kan genkendes før og efter tekstudskiftningen.
     if (!el.dataset.langordId) el.dataset.langordId = String(window.__langordNextId++);
 
+    // Nærmeste forælder, der også måles. Forældre kommer før børn i løkken, så den har et id.
+    const parent = el.parentElement && el.parentElement.closest("[data-langord-id]");
+
     const rect = el.getBoundingClientRect();
     const style = getComputedStyle(el);
     const hidden =
@@ -50,6 +53,7 @@
       clientWidth: el.clientWidth,
       hidden: hidden,
       containerOverflowX: containerOverflowX(el),
+      parentId: parent ? Number(parent.dataset.langordId) : null,
     });
   }
 

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Element inden i et andet element</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; overflow-x: hidden; }
+  /* Knappen kan ikke bryde teksten, så både <a> og <b> indeni stikker ud */
+  .knap { display: inline-block; white-space: nowrap; font-size: 28px; }
+</style>
+</head>
+<body>
+  <a class="knap" href="#">Køb <b>gaven</b> idag</a>
+</body>
+</html>

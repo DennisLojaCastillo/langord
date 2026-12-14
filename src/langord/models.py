@@ -20,6 +20,7 @@ class ElementInfo:
     client_width: int
     hidden: bool
     container_overflow_x: str = "visible"
+    parent_id: int | None = None
 
 
 @dataclass(frozen=True)
