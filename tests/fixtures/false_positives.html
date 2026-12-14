@@ -17,6 +17,9 @@
   .karrusel { overflow: hidden; width: 100%; }
   .spor { display: flex; width: 300%; }
   .slide { width: calc(100% / 3); flex-shrink: 0; padding: 0 8px; }
+  /* Produktrække, man kan scrolle vandret i. Kortene må gerne stikke ud til højre */
+  .raekke { display: flex; gap: 8px; overflow-x: auto; }
+  .kort { flex: none; white-space: nowrap; padding: 8px; border: 1px solid #ccc; }
 </style>
 </head>
 <body>
@@ -29,6 +32,11 @@
       <div class="slide"><h3>Anden kunde</h3></div>
       <div class="slide"><h3>Tredje kunde</h3></div>
     </div>
+  </div>
+  <div class="raekke">
+    <a class="kort" href="#">Creme til tør hud</a>
+    <a class="kort" href="#">Serum</a>
+    <a class="kort" href="#">Parfume</a>
   </div>
 </body>
 </html>
