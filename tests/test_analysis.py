@@ -1,5 +1,7 @@
 """Tests af analysen. Kører uden browser: vi bygger målingerne i hånden."""
 
+from dataclasses import replace
+
 from langord.analysis import (
     check_language,
     compare,
@@ -70,6 +72,32 @@ def test_new_offscreen_is_reported() -> None:
     findings = compare(snap(el()), snap(el(right=500)))
     assert [f.kind for f in findings] == [FindingKind.OFFSCREEN]
     assert findings[0].pixels == 125
+
+
+def test_child_of_reported_element_is_not_reported_again() -> None:
+    # <a> med <b> indeni: begge stikker ud, men kun <a> rapporteres.
+    parent_before, parent_after = el(id=1), el(id=1, right=500)
+    child_before = replace(el(id=2), parent_id=1)
+    child_after = replace(el(id=2, right=450), parent_id=1)
+    findings = compare(snap(parent_before, child_before), snap(parent_after, child_after))
+    assert [f.element_id for f in findings] == [1]
+
+
+def test_grandchild_is_filtered_through_unreported_parent() -> None:
+    # 1 > 2 > 3, hvor 1 og 3 springer, men 2 ikke gør. 3 er stadig samme problem som 1.
+    before = snap(el(id=1), replace(el(id=2), parent_id=1), replace(el(id=3), parent_id=2))
+    after = snap(
+        el(id=1, right=500),
+        replace(el(id=2), parent_id=1),
+        replace(el(id=3, right=450), parent_id=2),
+    )
+    assert [f.element_id for f in compare(before, after)] == [1]
+
+
+def test_child_is_reported_when_parent_is_fine() -> None:
+    before = snap(el(id=1), replace(el(id=2), parent_id=1))
+    after = snap(el(id=1), replace(el(id=2, right=450), parent_id=1))
+    assert [f.element_id for f in compare(before, after)] == [2]
 
 
 def test_unchanged_problem_is_not_reported() -> None:
@@ -193,6 +221,7 @@ def test_parse_snapshot_maps_browser_json() -> None:
                 "clientWidth": 0,
                 "hidden": False,
                 "containerOverflowX": "auto",
+                "parentId": 3,
             }
         ],
     }
@@ -202,6 +231,7 @@ def test_parse_snapshot_maps_browser_json() -> None:
     assert s.scroll_locked
     assert s.elements[7].selector == "a.knap"
     assert s.elements[7].container_overflow_x == "auto"
+    assert s.elements[7].parent_id == 3
 
 
 def test_parse_language_maps_browser_json() -> None:

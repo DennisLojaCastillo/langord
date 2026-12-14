@@ -35,6 +35,7 @@ def parse_snapshot(raw: dict[str, Any]) -> PageSnapshot:
             client_width=e["clientWidth"],
             hidden=e["hidden"],
             container_overflow_x=e["containerOverflowX"],
+            parent_id=e["parentId"],
         )
         for e in raw["elements"]
     }
@@ -105,7 +106,24 @@ def compare(before: PageSnapshot, after: PageSnapshot) -> list[Finding]:
                 Finding(el_id, new.selector, new.text, FindingKind.TEXT_OVERFLOW, over_after)
             )
 
+    # Et element inden i et andet, der allerede er rapporteret, er samme problem.
+    reported = {f.element_id for f in findings}
+    findings = [
+        f for f in findings if not _has_reported_ancestor(f.element_id, reported, after.elements)
+    ]
     return sorted(findings, key=lambda f: f.pixels, reverse=True)
+
+
+def _has_reported_ancestor(
+    el_id: int, reported: set[int], elements: dict[int, ElementInfo]
+) -> bool:
+    parent_id = elements[el_id].parent_id
+    while parent_id is not None:
+        if parent_id in reported:
+            return True
+        parent = elements.get(parent_id)
+        parent_id = parent.parent_id if parent else None
+    return False
 
 
 def _can_break_words(h: HeadingStyle) -> bool:
