@@ -12,7 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv har ingen v10-major-tag, så den fulde version angives.
+      - uses: astral-sh/setup-uv@v10.4.2
 
       # --locked fejler, hvis uv.lock ikke passer til pyproject.toml.
       - name: Installer afhængigheder
