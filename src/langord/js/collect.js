@@ -10,6 +10,15 @@
     return s;
   };
 
+  // overflow-x på nærmeste forælder, der ikke er "visible" (fx en vandret produktrække).
+  const containerOverflowX = (el) => {
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const value = getComputedStyle(a).overflowX;
+      if (value !== "visible") return value;
+    }
+    return "visible";
+  };
+
   const elements = [];
   for (const el of document.body.querySelectorAll("*")) {
     const hasOwnText = [...el.childNodes].some(
@@ -40,6 +49,7 @@
       scrollWidth: el.scrollWidth,
       clientWidth: el.clientWidth,
       hidden: hidden,
+      containerOverflowX: containerOverflowX(el),
     });
   }
 

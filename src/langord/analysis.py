@@ -34,6 +34,7 @@ def parse_snapshot(raw: dict[str, Any]) -> PageSnapshot:
             scroll_width=e["scrollWidth"],
             client_width=e["clientWidth"],
             hidden=e["hidden"],
+            container_overflow_x=e["containerOverflowX"],
         )
         for e in raw["elements"]
     }
@@ -55,9 +56,15 @@ def parse_language(raw: dict[str, Any]) -> LanguageInfo:
 
 
 def offscreen_px(el: ElementInfo, viewport_width: int) -> int:
-    """Hvor mange pixels elementet stikker ud til højre. 0 hvis det er helt inde eller helt ude."""
+    """Hvor mange pixels elementet stikker ud til højre.
+
+    0 hvis det er helt inde, helt ude eller ligger i en række, man kan scrolle vandret i.
+    """
     if el.left >= viewport_width:
         # Helt uden for skærmen, fx næste slide i en karrusel. Det er med vilje.
+        return 0
+    if el.container_overflow_x in ("auto", "scroll"):
+        # Ligger i en række, man kan scrolle vandret i, fx produktkort. Det er med vilje.
         return 0
     return max(0, round(el.right - viewport_width))
 

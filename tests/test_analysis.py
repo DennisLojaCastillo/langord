@@ -40,6 +40,18 @@ def test_offscreen_px_ignores_element_fully_outside() -> None:
     assert offscreen_px(el(left=400, right=700), VW) == 0
 
 
+def test_offscreen_px_ignores_element_in_horizontal_scroller() -> None:
+    # Fx et produktkort i en række med overflow-x: auto. Brugeren kan scrolle hen til det.
+    card = ElementInfo(1, "a.kort", "tekst", 16, 400, 384, 384, False, "auto")
+    assert offscreen_px(card, VW) == 0
+
+
+def test_offscreen_px_still_counts_element_cut_by_overflow_hidden() -> None:
+    # overflow: hidden skærer teksten væk, så brugeren kan ikke se den. Det er en fejl.
+    card = ElementInfo(1, "a.kort", "tekst", 16, 400, 384, 384, False, "hidden")
+    assert offscreen_px(card, VW) == 25
+
+
 def test_text_overflow_px_ignores_inline_elements() -> None:
     assert text_overflow_px(el(scroll_width=500, client_width=0)) == 0
 
@@ -180,6 +192,7 @@ def test_parse_snapshot_maps_browser_json() -> None:
                 "scrollWidth": 10,
                 "clientWidth": 0,
                 "hidden": False,
+                "containerOverflowX": "auto",
             }
         ],
     }
@@ -188,6 +201,7 @@ def test_parse_snapshot_maps_browser_json() -> None:
     assert s.scrolls_horizontally
     assert s.scroll_locked
     assert s.elements[7].selector == "a.knap"
+    assert s.elements[7].container_overflow_x == "auto"
 
 
 def test_parse_language_maps_browser_json() -> None:

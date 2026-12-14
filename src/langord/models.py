@@ -19,6 +19,7 @@ class ElementInfo:
     scroll_width: int
     client_width: int
     hidden: bool
+    container_overflow_x: str = "visible"
 
 
 @dataclass(frozen=True)
