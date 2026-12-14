@@ -64,7 +64,9 @@ Uden `https://` foran antages det. Lokale filer kan testes med `file:///sti/til/
 
 ## Sådan virker det
 
-For hver bredde:
+Først tjekker `langord` adressen med httpx: svarer serveren, følges omdirigeringer, og er det en webside (HTML)? Fejler det, stopper `langord` med en dansk besked og exit code 2, før browseren startes. Lokale `file://`-sider springer tjekket over.
+
+Derefter, for hver bredde:
 
 1. Siden indlæses frisk, og alle elementer med tekst måles (position, bredde, om de er skjulte).
 2. Hvert ord på fire eller flere bogstaver i overskrifter, links, knapper osv. skiftes ud med et langt dansk ord.
@@ -78,6 +80,7 @@ Sammenligningen er det vigtigste designvalg. Mange ting ligger med vilje uden fo
 ```
 src/langord/
   cli.py        Kommandolinjen (typer): argumenter, fejlbeskeder, exit codes
+  precheck.py   Forhåndstjek af adressen med httpx: status, omdirigering, content-type, timeout
   browser.py    Styrer Chromium med Playwright: indlæser, måler, tager skærmbilleder
   analysis.py   Al vurdering i ren Python: før/efter-sammenligning og sprogtjek
   report.py     Tekst til terminalen og JSON

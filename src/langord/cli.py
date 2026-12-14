@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 
 import typer
 
-from langord import browser
+from langord import browser, precheck
 from langord.analysis import check_language
 from langord.models import Report
 from langord.report import render_text, to_dict
@@ -71,6 +71,16 @@ def main(
         url = normalize_url(url)
     except ValueError as e:
         raise _fail(str(e)) from e
+
+    # Hurtigt httpx-tjek, før browseren starter. En lokal fil har ingen server at spørge.
+    if not url.startswith("file://"):
+        try:
+            final_url = precheck.check_url(url, timeout_s=timeout)
+        except precheck.PrecheckError as e:
+            raise _fail(str(e)) from e
+        if final_url != url:
+            typer.echo(f"Omdirigeret til {final_url}", err=True)
+            url = final_url
 
     try:
         language, results = browser.run(

@@ -5,11 +5,17 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from langord import browser, cli
+from langord import browser, cli, precheck
 from langord.models import Finding, FindingKind, LanguageInfo, WidthResult
 
 runner = CliRunner()
 DANISH = LanguageInfo("da", [])
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Forhåndstjekket må ikke gå på nettet i CLI-testene. Adressen sendes uændret videre.
+    monkeypatch.setattr(precheck, "check_url", lambda url, timeout_s: url)
 
 
 def fake_run(language: LanguageInfo, results: list[WidthResult]):
@@ -111,3 +117,41 @@ def test_widths_and_out_dir_are_passed_on(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert seen["widths"] == [320, 1024]
     assert seen["out_dir"] == tmp_path
     assert seen["url"] == "https://zrm.dk"
+
+
+def test_precheck_error_exits_with_2_before_browser(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _fail(url: str, timeout_s: float) -> str:
+        raise precheck.PrecheckError("Serveren svarede 404 (Not Found)")
+
+    def _browser(**kwargs):
+        raise AssertionError("browseren må ikke starte, når forhåndstjekket fejler")
+
+    monkeypatch.setattr(precheck, "check_url", _fail)
+    monkeypatch.setattr(browser, "run", _browser)
+    result = runner.invoke(cli.app, ["zrm.dk/findes-ikke"])
+    assert result.exit_code == cli.EXIT_ERROR
+    assert "Serveren svarede 404 (Not Found)" in result.output
+
+
+def test_redirect_is_shown_and_final_url_is_tested(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen = {}
+
+    def _run(**kwargs):
+        seen.update(kwargs)
+        return DANISH, []
+
+    monkeypatch.setattr(precheck, "check_url", lambda url, timeout_s: "https://www.zrm.dk/")
+    monkeypatch.setattr(browser, "run", _run)
+    result = runner.invoke(cli.app, ["zrm.dk", "--no-screenshots"])
+    assert "Omdirigeret til https://www.zrm.dk/" in result.output
+    assert seen["url"] == "https://www.zrm.dk/"
+
+
+def test_file_urls_skip_precheck(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def _fail(url: str, timeout_s: float) -> str:
+        raise AssertionError("file:// skal ikke forhåndstjekkes")
+
+    monkeypatch.setattr(precheck, "check_url", _fail)
+    monkeypatch.setattr(browser, "run", fake_run(DANISH, []))
+    result = runner.invoke(cli.app, [f"file://{tmp_path}/side.html", "--no-screenshots"])
+    assert result.exit_code == cli.EXIT_OK
