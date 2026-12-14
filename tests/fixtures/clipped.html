@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tekst der skæres af sin boks</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; }
+  /* Boksen skærer alt af, der går ud over dens kant, så linket bliver halvt usynligt */
+  .boks { width: 200px; overflow: hidden; border: 1px solid #ccc; }
+  .link { display: inline-block; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="boks"><a class="link" href="#">Se alle</a></div>
+</body>
+</html>
