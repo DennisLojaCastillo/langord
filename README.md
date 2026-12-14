@@ -102,6 +102,7 @@ uv run pytest                 # alle tests (browsertests springes over uden Chro
 uv run pytest -m "not browser"  # kun de hurtige tests uden browser
 uv run ruff check .
 uv run ruff format --check .
+uv run pyright                # tjekker type hints uden at køre koden
 ```
 
 Testsiderne i `tests/fixtures/` dækker en side med fejl, en robust side, ting der ligner fejl men ikke er det (skjult tekst, skip-link, karrusel) og en side der overskriver teksten.
