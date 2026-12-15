@@ -43,7 +43,7 @@ def test_wrong_type_gives_danish_error(tmp_path: Path) -> None:
 
 
 def test_too_low_timeout_gives_danish_error(tmp_path: Path) -> None:
-    with pytest.raises(ConfigError, match="'timeout' skal være mindst 1"):
+    with pytest.raises(ConfigError, match="'timeout' skal være mindst 1$"):
         load_settings(tmp_path / "langord.toml", env={"LANGORD_TIMEOUT": "0"})
 
 
