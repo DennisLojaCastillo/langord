@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 import typer
 
-from langord import browser, precheck
+from langord import browser, config, precheck
 from langord.analysis import check_language
 from langord.models import Report
 from langord.report import render_text, to_dict
@@ -49,18 +49,26 @@ def main(
         list[int] | None,
         typer.Option("--width", "-w", help="Skærmbredde i px. Kan gentages."),
     ] = None,
-    out: Annotated[Path, typer.Option("--out", "-o", help="Mappe til skærmbilleder")] = Path(
-        "langord-rapport"
-    ),
+    out: Annotated[Path | None, typer.Option("--out", "-o", help="Mappe til skærmbilleder")] = None,
     no_screenshots: Annotated[
         bool, typer.Option("--no-screenshots", help="Tag ingen skærmbilleder")
     ] = False,
     timeout: Annotated[
-        float, typer.Option("--timeout", help="Sekunder før en side opgives", min=1)
-    ] = 30.0,
+        float | None, typer.Option("--timeout", help="Sekunder før en side opgives", min=1)
+    ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Skriv resultatet som JSON")] = False,
 ) -> None:
-    widths = width or [320, 375, 768]
+    # Rækkefølge: flag, så miljøvariabel, så langord.toml, så standardværdi.
+    try:
+        settings = config.load_settings()
+    except config.ConfigError as e:
+        raise _fail(str(e)) from e
+    widths = width or settings.widths
+    if timeout is None:
+        timeout = settings.timeout
+    if out is None:
+        out = settings.out
+
     bad = [w for w in widths if not MIN_WIDTH <= w <= MAX_WIDTH]
     if bad:
         raise _fail(f"Bredder skal være mellem {MIN_WIDTH} og {MAX_WIDTH} px, fik {bad}")
