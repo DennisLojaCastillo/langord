@@ -1,7 +1,5 @@
 """Hurtigt tjek af adressen med httpx, før browseren startes."""
 
-from __future__ import annotations
-
 from urllib.parse import urlparse
 
 import httpx
@@ -33,7 +31,7 @@ def check_url(url: str, timeout_s: float, client: httpx.Client | None = None) ->
     except httpx.TooManyRedirects as e:
         raise PrecheckError("Siden omdirigerer i ring") from e
     except httpx.TimeoutException as e:
-        raise PrecheckError(f"Siden svarede ikke inden for {timeout_s:g} sekunder") from e
+        raise PrecheckError(f"Siden svarede ikke inden for {timeout_s} sekunder") from e
     except httpx.ConnectError as e:
         host = urlparse(url).hostname
         raise PrecheckError(
