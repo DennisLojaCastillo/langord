@@ -18,7 +18,7 @@ Der findes værktøjer, der finder layoutfejl på en side, og værktøjer til ps
 Kræver [uv](https://docs.astral.sh/uv/) og Python 3.12 eller nyere.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/DennisLojaCastillo/langord.git
 cd langord
 uv sync
 uv run playwright install chromium
@@ -123,7 +123,17 @@ uv run ruff format --check .
 uv run pyright                # tjekker type hints uden at køre koden
 ```
 
-Testsiderne i `tests/fixtures/` dækker en side med fejl, en robust side, ting der ligner fejl men ikke er det (skjult tekst, skip-link, karrusel) og en side der overskriver teksten.
+Testsiderne i `tests/fixtures/` dækker en side med fejl, en robust side, ting der ligner fejl men ikke er det (skjult tekst, skip-link, karrusel), en side der overskriver teksten, en side låst af en pop-up, elementer inden i hinanden og tekst, der skæres af en boks.
+
+GitHub Actions kører `ruff`, `pyright` og `pytest` (med Chromium) ved hver pull request.
+
+## Historik og brug af AI
+
+`langord` er lavet som eksamensprojekt i valgfaget Python på Datamatikeruddannelsen, EK.
+
+Første version blev udviklet 8. december 2026 uden versionsstyring og lagt i git 14. december. Derfor starter historikken der. Siden er hver ændring lavet på sin egen branch og samlet i en pull request.
+
+Jeg har brugt Claude (Anthropic) som hjælp til at skrive kode og tests, finde fejl og gennemgå koden. Jeg har truffet valgene, gennemgået og merget hver pull request selv og kan forklare hver linje.
 
 ## Licens
 
