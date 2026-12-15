@@ -45,6 +45,14 @@ uv run langord example.dk --json --no-screenshots
 
 Uden `https://` foran antages det. Lokale filer kan testes med `file:///sti/til/side.html`.
 
+### I browseren (Streamlit)
+
+```bash
+uv run streamlit run src/langord/app.py
+```
+
+Åbner en side, hvor man skriver adressen, vælger bredder og trykker *Test*. Resultatet vises med sprogtjek, en tabel over fundene og skærmbilledet for hver bredde.
+
 ### Konfiguration
 
 Faste indstillinger kan gemmes i `langord.toml` i den mappe, hvor `langord` køres:
@@ -94,6 +102,7 @@ Sammenligningen er det vigtigste designvalg. Mange ting ligger med vilje uden fo
 ```
 src/langord/
   cli.py        Kommandolinjen (typer): argumenter, fejlbeskeder, exit codes
+  app.py        Streamlit-app: samme test i browseren, genbruger de andre moduler
   config.py     Indstillinger fra langord.toml og miljøvariabler, tjekket med Pydantic
   precheck.py   Forhåndstjek af adressen med httpx: status, omdirigering, content-type, timeout
   browser.py    Styrer Chromium med Playwright: indlæser, måler, tager skærmbilleder
