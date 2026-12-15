@@ -45,6 +45,20 @@ uv run langord example.dk --json --no-screenshots
 
 Uden `https://` foran antages det. Lokale filer kan testes med `file:///sti/til/side.html`.
 
+### Konfiguration
+
+Faste indstillinger kan gemmes i `langord.toml` i den mappe, hvor `langord` køres:
+
+```toml
+widths = [320, 768, 1280]
+timeout = 60
+out = "rapporter"
+```
+
+De samme indstillinger kan sættes med miljøvariabler, fx i CI: `LANGORD_WIDTHS="320,768"`, `LANGORD_TIMEOUT=60` og `LANGORD_OUT=rapporter`.
+
+Rækkefølgen er: flag på kommandolinjen, så miljøvariabel, så `langord.toml`, så standardværdien. Pydantic tjekker værdierne, så en forkert type eller en ukendt nøgle giver en dansk fejlbesked og exit code 2.
+
 ### Exit codes
 
 | Kode | Betydning |
@@ -80,6 +94,7 @@ Sammenligningen er det vigtigste designvalg. Mange ting ligger med vilje uden fo
 ```
 src/langord/
   cli.py        Kommandolinjen (typer): argumenter, fejlbeskeder, exit codes
+  config.py     Indstillinger fra langord.toml og miljøvariabler, tjekket med Pydantic
   precheck.py   Forhåndstjek af adressen med httpx: status, omdirigering, content-type, timeout
   browser.py    Styrer Chromium med Playwright: indlæser, måler, tager skærmbilleder
   analysis.py   Al vurdering i ren Python: før/efter-sammenligning og sprogtjek

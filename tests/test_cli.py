@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from langord import browser, cli, precheck
+from langord import browser, cli, config, precheck
 from langord.models import Finding, FindingKind, LanguageInfo, WidthResult
 
 runner = CliRunner()
@@ -16,6 +16,8 @@ DANISH = LanguageInfo("da", [])
 def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
     # Forhåndstjekket må ikke gå på nettet i CLI-testene. Adressen sendes uændret videre.
     monkeypatch.setattr(precheck, "check_url", lambda url, timeout_s: url)
+    # En langord.toml eller LANGORD_-variabel på maskinen må ikke påvirke testene.
+    monkeypatch.setattr(config, "load_settings", lambda: config.Settings())
 
 
 def fake_run(language: LanguageInfo, results: list[WidthResult]):
@@ -155,3 +157,45 @@ def test_file_urls_skip_precheck(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     monkeypatch.setattr(browser, "run", fake_run(DANISH, []))
     result = runner.invoke(cli.app, [f"file://{tmp_path}/side.html", "--no-screenshots"])
     assert result.exit_code == cli.EXIT_OK
+
+
+def test_config_error_exits_with_2(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _fail() -> config.Settings:
+        raise config.ConfigError("Indstillingen 'timeout' skal være mindst 1")
+
+    monkeypatch.setattr(config, "load_settings", _fail)
+    result = runner.invoke(cli.app, ["zrm.dk"])
+    assert result.exit_code == cli.EXIT_ERROR
+    assert "Indstillingen 'timeout' skal være mindst 1" in result.output
+
+
+def test_config_values_are_used(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    seen = {}
+
+    def _run(**kwargs):
+        seen.update(kwargs)
+        return DANISH, []
+
+    settings = config.Settings(widths=[400], timeout=12, out=tmp_path)
+    monkeypatch.setattr(config, "load_settings", lambda: settings)
+    monkeypatch.setattr(browser, "run", _run)
+    runner.invoke(cli.app, ["zrm.dk"])
+    assert seen["widths"] == [400]
+    assert seen["timeout_s"] == 12
+    assert seen["out_dir"] == tmp_path
+
+
+def test_flags_beat_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    seen = {}
+
+    def _run(**kwargs):
+        seen.update(kwargs)
+        return DANISH, []
+
+    settings = config.Settings(widths=[400], timeout=12)
+    monkeypatch.setattr(config, "load_settings", lambda: settings)
+    monkeypatch.setattr(browser, "run", _run)
+    runner.invoke(cli.app, ["zrm.dk", "-w", "320", "--timeout", "5", "-o", str(tmp_path)])
+    assert seen["widths"] == [320]
+    assert seen["timeout_s"] == 5
+    assert seen["out_dir"] == tmp_path
