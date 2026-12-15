@@ -25,11 +25,13 @@ def render_text(report: Report) -> str:
         if w.scroll_locked:
             lines.append(
                 "  ADVARSEL  Siden er låst af en pop-up (fx et cookiebanner). "
-                "Skærmbilledet viser kun det synlige, og vandret scroll kan ikke måles."
+                "Skærmbilledet viser kun det synlige, og vandret scroll kan ikke altid måles."
             )
         if w.scrolls_after:
             note = " (også før udskiftning)" if w.scrolled_before else ""
-            lines.append(f"  Siden kan scrolles vandret{note}")
+            # En låst side kan ikke scrolles, men den kan stadig være blevet for bred.
+            what = "er bredere end skærmen" if w.scroll_locked else "kan scrolles vandret"
+            lines.append(f"  Siden {what}{note}")
         for f in w.findings[:MAX_FINDINGS_SHOWN]:
             lines.append(f'  {f.selector:<32} {f.describe()}  "{f.text[:40]}"')
         if len(w.findings) > MAX_FINDINGS_SHOWN:

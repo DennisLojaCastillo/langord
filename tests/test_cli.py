@@ -199,3 +199,15 @@ def test_flags_beat_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     assert seen["widths"] == [320]
     assert seen["timeout_s"] == 5
     assert seen["out_dir"] == tmp_path
+
+
+def test_locked_and_wider_page_is_not_called_scrollable(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Fx dr.dk: et cookiebanner låser siden, og vores lange tekst gør siden bredere.
+    locked_wide = WidthResult(
+        375, [], scrolled_before=False, scrolls_after=True, replaced_texts=5, scroll_locked=True
+    )
+    monkeypatch.setattr(browser, "run", fake_run(DANISH, [locked_wide]))
+    result = runner.invoke(cli.app, ["dr.dk", "--no-screenshots"])
+    assert "Siden er bredere end skærmen" in result.output
+    assert "kan scrolles vandret" not in result.output
+    assert "vandret scroll kan ikke altid måles" in result.output
