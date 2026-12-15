@@ -63,7 +63,9 @@ def load_settings(path: Path = CONFIG_FILE, env: Mapping[str, str] | None = None
         error = e.errors()[0]
         name = error["loc"][0]
         if error["type"] == "greater_than_equal":
-            reason = f"skal være mindst {error.get('ctx', {}).get('ge')}"
+            # Pydantic giver grænsen som 1.0 for et float-felt. Brugeren skal se "1".
+            limit = str(error.get("ctx", {}).get("ge")).removesuffix(".0")
+            reason = f"skal være mindst {limit}"
         else:
             reason = DANISH_ERRORS.get(error["type"], error["msg"])
         raise ConfigError(f"Indstillingen '{name}' {reason}") from e
