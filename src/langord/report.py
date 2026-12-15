@@ -1,7 +1,5 @@
 """Gør en Report til tekst til terminalen eller JSON til CI."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from langord.models import Report

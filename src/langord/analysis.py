@@ -5,8 +5,6 @@ og rapporterer kun det, der er blevet værre. Det fjerner af sig selv de fleste 
 alarmer, fx karruseller der altid ligger uden for skærmen.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 from langord.models import (

@@ -1,7 +1,5 @@
 """Datatyper der sendes mellem browser-delen, analysen og rapporten."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
