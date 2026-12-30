@@ -1,5 +1,6 @@
 """Ende-til-ende-tests: rigtig Chromium mod lokale testsider i tests/fixtures."""
 
+import socket
 from pathlib import Path
 
 import pytest
@@ -100,3 +101,18 @@ def test_normal_page_is_not_locked() -> None:
 def test_missing_file_raises_page_load_error() -> None:
     with pytest.raises(browser.PageLoadError):
         run_fixture("findes-ikke.html")
+
+
+def test_slow_page_gives_danish_timeout_message() -> None:
+    # En server, der tager imod forbindelsen, men aldrig svarer.
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        port = server.getsockname()[1]
+        with pytest.raises(browser.PageLoadError, match="svarede ikke inden for 1 sekunder"):
+            browser.run(
+                url=f"http://127.0.0.1:{port}",
+                widths=[375],
+                words=list(DEFAULT_WORDS),
+                targets=DEFAULT_TARGETS,
+                timeout_s=1,
+                out_dir=None,
+            )

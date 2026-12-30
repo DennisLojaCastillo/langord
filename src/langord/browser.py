@@ -5,6 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from langord.analysis import compare, parse_language, parse_snapshot
 from langord.models import LanguageInfo, WidthResult
@@ -29,6 +30,9 @@ def _js(name: str) -> str:
 def _load(page: Page, url: str, timeout_ms: float) -> None:
     try:
         response = page.goto(url, wait_until="load", timeout=timeout_ms)
+    except PlaywrightTimeoutError as e:
+        seconds = f"{timeout_ms / 1000:.0f}"
+        raise PageLoadError(f"Siden svarede ikke inden for {seconds} sekunder") from e
     except PlaywrightError as e:
         first_line = e.message.splitlines()[0] if e.message else str(e)
         raise PageLoadError(first_line) from e

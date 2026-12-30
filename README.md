@@ -51,7 +51,7 @@ Uden `https://` foran antages det. Lokale filer kan testes med `file:///sti/til/
 uv run streamlit run src/langord/app.py
 ```
 
-Åbner en side, hvor man skriver adressen, vælger bredder og trykker *Test*. Resultatet vises med sprogtjek, en tabel over fundene og skærmbilledet for hver bredde.
+Åbner en side, hvor man skriver adressen, vælger bredder og trykker *Test*. Resultatet vises med sprogtjek og en fane for hver bredde med antal fund, tabel og skærmbillede. Det bliver stående, til en ny test startes.
 
 ### Konfiguration
 
