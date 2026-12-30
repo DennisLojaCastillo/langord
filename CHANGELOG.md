@@ -15,7 +15,7 @@ Alle væsentlige ændringer i `langord` står her. Versionsnumrene følger [Sema
 
 ### Udvikling
 
-- 11 nye tests, heraf 10 af appen med Streamlits `AppTest`, så der nu er 93 i alt.
+- 14 nye tests, heraf 13 af appen med Streamlits `AppTest`, så der nu er 96 i alt.
 
 ## [1.0.0] - 2026-12-15
 

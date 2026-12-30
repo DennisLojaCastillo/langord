@@ -109,3 +109,26 @@ def test_width_without_problems_is_marked_ok(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(browser, "run", run_ok)
     at = run_app_with("zrm.dk")
     assert [t.label for t in at.tabs] == ["768px OK"]
+
+
+def test_result_explains_that_it_is_a_stress_test() -> None:
+    at = run_app_with("zrm.dk")
+    assert "Siden kan godt se fin ud i dag" in at.info[0].value
+
+
+@pytest.mark.parametrize(
+    ("scrolled_before", "expected"),
+    [
+        (False, "Med lange ord kan siden scrolles vandret"),
+        (True, "Med lange ord kan siden scrolles vandret (også før udskiftning)"),
+    ],
+)
+def test_scroll_message_tells_if_the_page_scrolled_before(
+    monkeypatch: pytest.MonkeyPatch, scrolled_before: bool, expected: str
+) -> None:
+    def run_scrolling(**kwargs) -> tuple[LanguageInfo, list[WidthResult]]:
+        return LanguageInfo("da", []), [WidthResult(320, [], scrolled_before, True, 3)]
+
+    monkeypatch.setattr(browser, "run", run_scrolling)
+    at = run_app_with("zrm.dk")
+    assert at.error[0].value == expected

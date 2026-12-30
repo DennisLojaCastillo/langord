@@ -40,8 +40,9 @@ def show_width(w: WidthResult) -> None:
             "Skærmbilledet viser kun det synlige, og vandret scroll kan ikke altid måles."
         )
     if w.scrolls_after:
-        what = "er bredere end skærmen" if w.scroll_locked else "kan scrolles vandret"
-        st.error(f"Siden {what}")
+        what = "er siden bredere end skærmen" if w.scroll_locked else "kan siden scrolles vandret"
+        note = " (også før udskiftning)" if w.scrolled_before else ""
+        st.error(f"Med lange ord {what}{note}")
     if not w.has_problems:
         st.success("Ingen problemer")
     if w.findings:
@@ -50,6 +51,7 @@ def show_width(w: WidthResult) -> None:
         ]
         st.dataframe(rows, hide_index=True)
     if w.screenshot:
+        st.caption("Siden med lange ord. Røde rammer viser fundene.")
         # Et skærmbillede af hele siden kan være over 10.000 px højt, så det får sin egen scroll.
         with st.container(height=SCREENSHOT_HEIGHT):
             st.image(str(w.screenshot))
@@ -63,6 +65,10 @@ def show_result(url: str, issues: list[str], results: list[WidthResult]) -> None
     st.caption(f"Resultat for {url}. Tallet i fanen er antal fund.")
     show_language(issues)
     st.header("Skærmbredder")
+    st.info(
+        "Tallene viser, hvad der springer, når teksten skiftes ud med lange danske ord. "
+        "Siden kan godt se fin ud i dag."
+    )
     for tab, result in zip(st.tabs([tab_label(r) for r in results]), results, strict=True):
         with tab:
             show_width(result)
