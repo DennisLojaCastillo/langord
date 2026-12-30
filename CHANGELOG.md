@@ -6,12 +6,16 @@ Alle væsentlige ændringer i `langord` står her. Versionsnumrene følger [Sema
 
 ### Funktioner
 
-- Streamlit-app, der kører `langord` i browseren: skriv adressen, vælg bredder og tryk *Test*. Resultatet vises med sprogtjek, en tabel over fundene og skærmbilledet for hver bredde. Appen genbruger de samme moduler som kommandolinjen.
+- Streamlit-app, der kører `langord` i browseren: skriv adressen, vælg bredder og tryk *Test*. Resultatet vises med sprogtjek og en fane for hver bredde med antal fund, tabel og skærmbillede. Appen genbruger de samme moduler som kommandolinjen.
 - I appen kan man også vælge almindelige computerskærme (1024, 1280, 1440 og 1920 px).
+
+### Rettet
+
+- En side, der svarer for langsomt, gav en halvt engelsk fejl fra Playwright. Nu står der "Siden svarede ikke inden for 30 sekunder", både i appen og på kommandolinjen.
 
 ### Udvikling
 
-- 7 nye tests af appen med Streamlits `AppTest`, så der nu er 89 i alt.
+- 11 nye tests, heraf 10 af appen med Streamlits `AppTest`, så der nu er 93 i alt.
 
 ## [1.0.0] - 2026-12-15
 
