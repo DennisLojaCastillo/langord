@@ -2,6 +2,17 @@
 
 Alle væsentlige ændringer i `langord` står her. Versionsnumrene følger [Semantic Versioning](https://semver.org/lang/da/): MAJOR.MINOR.PATCH.
 
+## [1.1.0] - 2026-12-30
+
+### Funktioner
+
+- Streamlit-app, der kører `langord` i browseren: skriv adressen, vælg bredder og tryk *Test*. Resultatet vises med sprogtjek, en tabel over fundene og skærmbilledet for hver bredde. Appen genbruger de samme moduler som kommandolinjen.
+- I appen kan man også vælge almindelige computerskærme (1024, 1280, 1440 og 1920 px).
+
+### Udvikling
+
+- 7 nye tests af appen med Streamlits `AppTest`, så der nu er 89 i alt.
+
 ## [1.0.0] - 2026-12-15
 
 Første udgivelse.
